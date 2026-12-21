@@ -99,7 +99,7 @@
       },
       {
         "id": "nasa-rul",
-        "title": "NASA RUL DS02",
+        "title": "NASA TURBOFAN RUL",
         "verbo": "Predicción de vida útil restante en turborreactores: híbrido BiLSTM + LightGBM con banda conformal y decisión de inspección o hangar.",
         "impact": "RMSE 4,34 CICLOS · R² 0,946 · SPLIT POR MOTOR",
         "metrics": "RMSE 4,34 CICLOS · R² 0,946 · SPLIT POR MOTOR",

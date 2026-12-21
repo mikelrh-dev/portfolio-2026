@@ -99,7 +99,7 @@
       },
       {
         "id": "nasa-rul",
-        "title": "NASA RUL DS02",
+        "title": "NASA TURBOFAN RUL",
         "verbo": "Turbofan remaining-useful-life forecasting: BiLSTM + LightGBM hybrid stacking with a conformal band and maintenance decisions.",
         "impact": "RMSE 4.34 CYCLES · R² 0.946 · BY-ENGINE SPLIT",
         "metrics": "RMSE 4.34 CYCLES · R² 0.946 · BY-ENGINE SPLIT",
