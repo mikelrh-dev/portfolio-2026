@@ -202,9 +202,9 @@ export default function AboutStack() {
       };
 
       revealAt('[data-beat="indicator"]', 0.02, 0.4);
-      revealAt('[data-beat="panel-bio"]', 0.14, 0.6);
-      revealAt('[data-beat="bio-headline"]', 0.16);
-      revealAt('[data-beat="bio1"]', 0.2);
+      revealAt('[data-beat="hook-accent"]', 0.06);
+      revealAt('[data-beat="panel-bio"]', 0.16, 0.6);
+      revealAt('[data-beat="bio1"]', 0.22);
       revealAt('[data-beat="bio2"]', 0.34);
       revealAt('[data-beat="bio3"]', 0.54);
       revealAt('[data-beat="workflow"]', 0.74);
@@ -230,7 +230,7 @@ export default function AboutStack() {
       });
       ScrollTrigger.create({
         trigger: section,
-        start: () => `top+=${dist() * 0.1} top`,
+        start: () => `top+=${dist() * 0.12} top`,
         toggleActions: 'play reverse play reverse',
         animation: hookTween,
         invalidateOnRefresh: true,
@@ -431,7 +431,10 @@ export default function AboutStack() {
             style={{ textShadow: '0px 2px 4px rgba(0,0,0,1), 0px 0px 30px rgba(0,0,0,0.95)' }}
           >
             <h2 className="text-[clamp(1.5rem,2.6vw,2.4rem)] font-bold leading-tight text-white">
-              {t('about.bio_headline_prefix')}
+              {t('about.bio_headline_prefix')}{' '}
+              <span data-beat="hook-accent" className="text-[#CCFF00] opacity-0">
+                {t('about.bio_headline_accent')}
+              </span>
             </h2>
             <p className="mt-6 font-mono text-[11px] uppercase tracking-[0.15em] text-[#AAAAAA]">
               {t('about.scroll_hint', { defaultValue: 'Scroll' })} ↓
@@ -460,10 +463,7 @@ export default function AboutStack() {
                     </div>
 
                 {/* Intro y Claim Principal */}
-                <h3 data-beat="bio-headline" className="text-[16px] lg:text-[17px] leading-snug font-bold text-white tracking-tight mb-3 opacity-0">
-                  {t('about.bio_headline_prefix')}{' '}
-                  <span className="text-[#CCFF00]">{t('about.bio_headline_accent')}</span>
-                </h3>
+                {/* Headline completed in the hook (hook-accent); panel starts at bio_1 */}
 
                 {/* Texto Fluido Narrativo (Formato Teaser y Pragmático) */}
                 <div className="space-y-3 pt-3 border-t border-white/10">
