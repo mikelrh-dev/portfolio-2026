@@ -13,11 +13,11 @@ export default function LangToggle() {
   return (
     <button
       onClick={toggle}
-      className="font-mono text-[11px] uppercase tracking-[0.15em] text-[#666666] hover:text-[#CCFF00] transition-colors duration-150 cursor-pointer"
+      className="font-mono text-[11px] uppercase tracking-[0.15em] text-[#8A9186] hover:text-[#CCFF00] transition-colors duration-150 cursor-pointer"
       aria-label={`Switch language to ${current === 'en' ? 'Spanish' : 'English'}`}
     >
       <span className={current === 'en' ? 'text-[#FAFAFA]' : ''}>EN</span>
-      <span className="mx-1.5 text-[#444444]">/</span>
+      <span className="mx-1.5 text-[#6F766D]">/</span>
       <span className={current === 'es' ? 'text-[#FAFAFA]' : ''}>ES</span>
     </button>
   );

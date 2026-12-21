@@ -68,7 +68,7 @@ export default function Card({
 
       {image && (
         <motion.div
-          className="relative -m-6 mb-4 h-32 md:h-40 overflow-hidden border-b border-[#222222] bg-[#000000]"
+          className="relative -m-6 mb-4 h-32 md:h-40 overflow-hidden border-b border-[#23271F] bg-[#000000]"
           {...hoverAnim}
         >
           <img
@@ -77,12 +77,12 @@ export default function Card({
             className="w-full h-full object-cover opacity-70 group-hover:opacity-100 transition-opacity duration-300"
             loading="lazy"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-[#0A0A0A]/90" />
+          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-[#0C0E0B]/90" />
         </motion.div>
       )}
       {index && (
         <motion.div
-          className="font-mono text-[11px] text-[#CCFF00] mb-3 tracking-[0.08em]"
+          className="font-mono text-[11px] text-[#A8AFA4] mb-3 tracking-[0.08em]"
           {...indexAnim}
         >
           P.{index.padStart(2, '0')}
@@ -95,7 +95,7 @@ export default function Card({
   return (
     <motion.div
       {...liftAnim}
-      className={`group relative block bg-[#0A0A0A] border border-[#222222] p-6 rounded-none h-full ${
+      className={`group relative block bg-[#0C0E0B] border border-[#23271F] p-6 rounded-none h-full ${
         hoverAccent
           ? 'hover:border-[#CCFF00] transition-colors duration-200'
           : ''

@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Spike 001 — GSAP scrub sync (About storytelling)</title>
+<style>
+  * { margin: 0; box-sizing: border-box; }
+  body { background: #000; color: #ccc; font-family: ui-monospace, monospace; }
+  /* Sticky technique under test: tall trigger section + sticky stage (NO GSAP pin) */
+  #spike { position: relative; height: 320vh; }
+  .stage { position: sticky; top: 0; height: 100vh; height: 100dvh; overflow: hidden; background: #000; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .shade { position: absolute; inset: auto 0 0 0; height: 66%; z-index: 10;
+           background: linear-gradient(to top, rgba(0,0,0,.95), rgba(0,0,0,.6), transparent); }
+  .beat { position: absolute; z-index: 20; opacity: 0; visibility: hidden; max-width: 420px; }
+  .beat h2 { color: #fff; font-size: 20px; line-height: 1.5; font-family: system-ui, sans-serif; }
+  .beat h2 .accent { color: #ccff00; }
+  .beat p { font-size: 14px; line-height: 1.7; font-family: system-ui, sans-serif; }
+  .tag { color: #ccff00; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 8px; }
+  #beat0 { left: 6vw; bottom: 12vh; }
+  #beat1, #beat2, #beat3 { left: 6vw; bottom: 14vh; border-left: 2px solid #ccff00; padding-left: 16px; }
+  #beat4 { left: 50%; transform: translateX(-50%); bottom: 10vh; text-align: center; width: min(560px, 86vw); }
+  #beat5 { right: 6vw; top: 18vh; border-right: 2px solid #ccff00; padding-right: 16px; text-align: right; }
+  #hud { position: fixed; right: 16px; bottom: 14px; z-index: 50; color: #ccff00; font-size: 11px;
+         letter-spacing: .15em; text-transform: uppercase; background: rgba(0,0,0,.6); padding: 6px 10px; }
+  .spacer { height: 100vh; display: grid; place-items: center; color: #888; }
+</style>
+</head>
+<body>
+  <div class="spacer">SPIKE 001 — scroll to scrub ↓</div>
+
+  <section id="spike">
+    <div class="stage">
+      <canvas id="cv" aria-hidden="true"></canvas>
+      <div class="shade"></div>
+
+      <div class="beat" id="beat0">
+        <p class="tag">02/04 — About</p>
+        <h2>I'm Mikel Romero. To me, technology isn't just a tool — it's</h2>
+      </div>
+      <div class="beat" id="beat1">
+        <p class="tag">bio_1 — rabbit hole</p>
+        <p>I'm a profile in constant learning. I love pulling the thread and seeing how far the branches reach — and even better, watching them eventually connect with each other.</p>
+      </div>
+      <div class="beat" id="beat2">
+        <p class="tag">bio_2 — focus</p>
+        <p>But exploration without focus doesn't produce solutions. Software doesn't live in a vacuum; it's a tool that must deliver value and withstand the pressure and changes of the real world.</p>
+      </div>
+      <div class="beat" id="beat3">
+        <p class="tag">bio_3 — balance</p>
+        <p>That's why I balance my fascination for development, AI, and MCP protocols with strict engineering fundamentals (Spec Driven Development, Test Driven Development, relational modeling, and asynchronous architecture).</p>
+      </div>
+      <div class="beat" id="beat4">
+        <p class="tag">workflow — activation</p>
+        <h2>How I build: spec → TDD → async architecture</h2>
+      </div>
+      <div class="beat" id="beat5">
+        <p class="tag">stack — finale</p>
+        <h2>Production / Frontend / AI workflow / Tools</h2>
+        <p>TypeScript · React · Python · MCP · LLMs</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="spacer">END OF SPIKE — scroll back up ↑ (reverse scrub)</div>
+  <div id="hud">loading 0%</div>
+
+  <script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+  <script src="../../node_modules/gsap/dist/ScrollTrigger.min.js"></script>
+  <script>
+    const COUNT = 120; // 8s @ 15fps extraction (spike 002 compares 24fps)
+    const canvas = document.getElementById('cv');
+    const ctx = canvas.getContext('2d');
+    const hud = document.getElementById('hud');
+    const images = new Array(COUNT).fill(null);
+    let loaded = 0;
+    window.__spike = { frame: -1, ready: false, progress: 0 };
+
+    function drawCover(img) {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = canvas.clientWidth, h = canvas.clientHeight;
+      if (!w || !h || !img) return;
+      const tw = Math.floor(w * dpr), th = Math.floor(h * dpr);
+      if (canvas.width !== tw || canvas.height !== th) { canvas.width = tw; canvas.height = th; }
+      const ca = w / h, ia = img.naturalWidth / img.naturalHeight;
+      let dw, dh, dx, dy;
+      if (ia > ca) { dh = th; dw = th * ia; dx = (tw - dw) / 2; dy = 0; }
+      else { dw = tw; dh = tw / ia; dx = 0; dy = (th - dh) / 2; }
+      ctx.clearRect(0, 0, tw, th);
+      ctx.drawImage(img, dx, dy, dw, dh);
+    }
+
+    const state = { f: 0 };
+    function drawAt(f) {
+      const i = Math.max(0, Math.min(COUNT - 1, Math.round(f)));
+      window.__spike.frame = i;
+      drawCover(images[i]);
+    }
+
+    function buildTimeline() {
+      gsap.registerPlugin(ScrollTrigger);
+      const tl = gsap.timeline({
+        defaults: { ease: 'none' },
+        scrollTrigger: {
+          trigger: '#spike', start: 'top top', end: 'bottom bottom',
+          scrub: 0.6, invalidateOnRefresh: true,
+          onUpdate: (self) => { window.__spike.progress = self.progress; }
+        }
+      });
+      tl.to(state, { f: COUNT - 1, duration: 100, onUpdate: () => drawAt(state.f) }, 0);
+      // Beats as timeline labels (position = timeline units 0..100)
+      tl.addLabel('hook', 2).addLabel('rabbit', 16).addLabel('focus', 36)
+        .addLabel('balance', 56).addLabel('activation', 76).addLabel('finale', 89);
+      const beat = (sel, at, out) =>
+        tl.fromTo(sel, { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 5, ease: 'power2.out' }, at)
+          .to(sel, { autoAlpha: 0, y: -16, duration: 4, ease: 'power2.in' }, out);
+      beat('#beat0', 'hook', 13);
+      beat('#beat1', 'rabbit', 33);
+      beat('#beat2', 'focus', 53);
+      beat('#beat3', 'balance', 73);
+      beat('#beat4', 'activation', 86);
+      tl.fromTo('#beat5', { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 6, ease: 'power2.out' }, 'finale');
+      window.__spike.ready = true;
+      ScrollTrigger.refresh();
+    }
+
+    for (let i = 0; i < COUNT; i++) {
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = 'frames/frame-' + String(i + 1).padStart(3, '0') + '.webp';
+      img.onload = () => {
+        images[i] = img; loaded++;
+        hud.textContent = 'loading ' + Math.round(loaded / COUNT * 100) + '%';
+        if (loaded === COUNT) { drawAt(0); hud.textContent = 'ready — scroll'; buildTimeline(); }
+      };
+      img.onerror = () => { loaded++; hud.textContent = 'error frame ' + (i + 1); };
+    }
+    window.addEventListener('resize', () => drawAt(state.f));
+  </script>
+</body>
+</html>

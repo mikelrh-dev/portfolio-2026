@@ -27,7 +27,7 @@ export default function App() {
 
   return (
     <ErrorBoundary>
-      <div ref={containerRef} className="relative min-h-screen bg-[#000000] text-[#FFFFFF] antialiased">
+      <div ref={containerRef} className="relative min-h-screen bg-[#050605] text-[#FFFFFF] antialiased">
         <ScrollProgress />
         <FilmGrain />
         <Nav />

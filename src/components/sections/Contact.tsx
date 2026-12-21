@@ -49,7 +49,7 @@ export default function Contact() {
         {/* Divider — editorial weight */}
         <div className="flex items-center gap-4 mb-12">
           <div className="h-px bg-gradient-to-r from-[#CCFF00] to-transparent w-32" />
-          <div className="h-px bg-[#222222] flex-1" />
+          <div className="h-px bg-[#23271F] flex-1" />
         </div>
 
         {/* Contact form — editorial dark style */}
@@ -60,36 +60,36 @@ export default function Contact() {
         >
           <div className="space-y-5">
             <div>
-              <label htmlFor="name" className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#888888] block mb-2">
+              <label htmlFor="name" className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#A8AFA4] block mb-2">
                 {t('contact.form.nameLabel')}
               </label>
               <input
                 type="text"
                 name="name"
                 id="name"
-                className="w-full bg-[#0A0A0A] border border-[#222222] px-4 py-3 font-mono text-[13px] text-[#FFFFFF] outline-none focus:border-[#CCFF00] transition-colors duration-200"
+                className="w-full bg-[#0C0E0B] border border-[#23271F] px-4 py-3 font-mono text-[13px] text-[#FFFFFF] outline-none focus:border-[#CCFF00] transition-colors duration-200"
               />
             </div>
             <div>
-              <label htmlFor="email" className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#888888] block mb-2">
+              <label htmlFor="email" className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#A8AFA4] block mb-2">
                 {t('contact.form.emailLabel')}
               </label>
               <input
                 type="email"
                 name="email"
                 id="email"
-                className="w-full bg-[#0A0A0A] border border-[#222222] px-4 py-3 font-mono text-[13px] text-[#FFFFFF] outline-none focus:border-[#CCFF00] transition-colors duration-200"
+                className="w-full bg-[#0C0E0B] border border-[#23271F] px-4 py-3 font-mono text-[13px] text-[#FFFFFF] outline-none focus:border-[#CCFF00] transition-colors duration-200"
               />
             </div>
             <div>
-              <label htmlFor="message" className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#888888] block mb-2">
+              <label htmlFor="message" className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#A8AFA4] block mb-2">
                 {t('contact.form.messageLabel')}
               </label>
               <textarea
                 name="message"
                 id="message"
                 rows={4}
-                className="w-full bg-[#0A0A0A] border border-[#222222] px-4 py-3 font-mono text-[13px] text-[#FFFFFF] outline-none focus:border-[#CCFF00] transition-colors duration-200 resize-none"
+                className="w-full bg-[#0C0E0B] border border-[#23271F] px-4 py-3 font-mono text-[13px] text-[#FFFFFF] outline-none focus:border-[#CCFF00] transition-colors duration-200 resize-none"
               />
             </div>
           </div>
@@ -128,7 +128,7 @@ export default function Contact() {
               <span className="text-[#CCFF00] group-hover/social:text-[#FFFFFF] transition-colors duration-200">
                 {SOCIAL_ICONS[social.label]}
               </span>
-              <span className="font-mono text-[14px] text-[#888888] group-hover/social:text-[#FAFAFA] transition-colors duration-200">
+              <span className="font-mono text-[14px] text-[#A8AFA4] group-hover/social:text-[#FAFAFA] transition-colors duration-200">
                 {social.handle}
               </span>
             </a>
@@ -137,9 +137,9 @@ export default function Contact() {
       </div>
 
       {/* Footer */}
-      <footer className="border-t border-[#222222] py-6 px-4">
+      <footer className="border-t border-[#23271F] py-6 px-4">
         <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-2">
-          <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#666666]">
+          <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#8A9186]">
             {t('contact.footer')}
           </p>
         </div>
