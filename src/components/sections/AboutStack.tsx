@@ -266,7 +266,7 @@ export default function AboutStack() {
     );
 
     return (
-      <section id="about" className="relative w-full bg-black">
+      <section id="about" className="relative w-full bg-[#050605]">
         {/* Editorial header — static frame, full face visible, blends into content */}
         <div className="relative h-[50vh] w-full overflow-hidden">
           <img
@@ -277,11 +277,11 @@ export default function AboutStack() {
             decoding="async"
           />
           {/* Bottom fade — seamless transition into the solid content block */}
-          <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-b from-transparent to-black" />
+          <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-b from-transparent to-[#050605]" />
         </div>
 
         {/* Editorial content — solid black, native page scroll */}
-        <div className="bg-black px-6 pb-12 pt-6">
+        <div className="bg-[#050605] px-6 pb-12 pt-6">
           <div className="mx-auto max-w-md space-y-10">
 
             {/* Bio — story block with HUD accent */}
@@ -322,7 +322,7 @@ export default function AboutStack() {
                 {t('about.workflow.flow')}
               </p>
               {(['point_1', 'point_2', 'point_3'] as const).map((k) => (
-                <p key={k} className="flex gap-2 text-[13px] leading-snug text-[#CCCCCC]">
+                <p key={k} className="flex gap-2 text-[13px] leading-snug text-[#D6DAD2]">
                   <span className="text-[#CCFF00] shrink-0">&gt;</span>
                   <span>{t(`about.workflow.${k}`)}</span>
                 </p>
@@ -338,7 +338,7 @@ export default function AboutStack() {
                 {stackItems.map((tech: string) => (
                   <span
                     key={tech}
-                    className="inline-block font-mono text-[10px] uppercase tracking-[0.08em] text-[#E0E0E0] px-2 py-1 border border-[#555555] bg-black/40"
+                    className="inline-block font-mono text-[10px] uppercase tracking-[0.08em] text-[#D6DAD2] px-2 py-1 border border-[#353B2D] bg-black/40"
                   >
                     {tech}
                   </span>
@@ -355,7 +355,7 @@ export default function AboutStack() {
                 {categories.map((cat) => (
                   <span
                     key={cat}
-                    className="inline-block font-mono text-[10px] uppercase tracking-[0.08em] text-[#E0E0E0] px-2 py-0.5 border border-[#555555] bg-black/40"
+                    className="inline-block font-mono text-[10px] uppercase tracking-[0.08em] text-[#D6DAD2] px-2 py-0.5 border border-[#353B2D] bg-black/40"
                   >
                     {t(`about.categories.${cat}`)}
                   </span>
@@ -417,9 +417,9 @@ export default function AboutStack() {
         <div className="absolute inset-0 z-20 pointer-events-none">
           {/* Indicator — pinned top-left so it never competes with centering */}
           <div className="absolute top-0 left-0 p-6 md:p-12 z-10">
-            <div data-beat="indicator" className="section-indicator opacity-0">
+            <div data-beat="indicator" className="section-indicator opacity-0 mb-0 after:hidden bg-black/70 backdrop-blur-md border border-white/10 px-2.5 py-1">
               <span className="text-[#CCFF00] font-bold">02/04</span>
-              <span className="text-[#888888]">&mdash;</span>
+              <span className="text-[#8A9186]">&mdash;</span>
               <span>{t('indicators.about')}</span>
             </div>
           </div>
@@ -436,7 +436,7 @@ export default function AboutStack() {
                 {t('about.bio_headline_accent')}
               </span>
             </h2>
-            <p className="mt-6 font-mono text-[11px] uppercase tracking-[0.15em] text-[#AAAAAA]">
+            <p className="mt-6 font-mono text-[11px] uppercase tracking-[0.15em] text-[#A8AFA4]">
               {t('about.scroll_hint', { defaultValue: 'Scroll' })} ↓
             </p>
           </div>
@@ -468,15 +468,15 @@ export default function AboutStack() {
                 {/* Texto Fluido Narrativo (Formato Teaser y Pragmático) */}
                 <div className="space-y-3 pt-3 border-t border-white/10">
                   
-                  <p data-beat="bio1" className="text-[14px] lg:text-[15px] text-[#CCCCCC] leading-[1.6] opacity-0">
+                  <p data-beat="bio1" className="text-[14px] lg:text-[15px] text-[#D6DAD2] leading-[1.6] opacity-0">
                     {t('about.bio_1')}
                   </p>
 
-                  <p data-beat="bio2" className="text-[14px] lg:text-[15px] text-[#CCCCCC] leading-[1.6] opacity-0">
+                  <p data-beat="bio2" className="text-[14px] lg:text-[15px] text-[#D6DAD2] leading-[1.6] opacity-0">
                     {t('about.bio_2')}
                   </p>
 
-                  <p data-beat="bio3" className="text-[14px] lg:text-[15px] text-[#CCCCCC] leading-[1.6] opacity-0">
+                  <p data-beat="bio3" className="text-[14px] lg:text-[15px] text-[#D6DAD2] leading-[1.6] opacity-0">
                     {t('about.bio_3')}
                   </p>
 
@@ -492,7 +492,7 @@ export default function AboutStack() {
                     </p>
                     <ul className="space-y-1.5">
                       {(['point_1', 'point_2', 'point_3'] as const).map((k) => (
-                        <li key={k} className="flex gap-2 text-[12px] lg:text-[13px] leading-snug text-[#CCCCCC]">
+                        <li key={k} className="flex gap-2 text-[12px] lg:text-[13px] leading-snug text-[#D6DAD2]">
                           <span className="text-[#CCFF00] shrink-0">&gt;</span>
                           <span>{t(`about.workflow.${k}`)}</span>
                         </li>
@@ -535,7 +535,7 @@ export default function AboutStack() {
                           ).map((tech: string) => (
                             <span
                               key={tech}
-                              className="inline-block font-mono text-[12px] lg:text-[13px] uppercase tracking-[0.06em] text-[#E0E0E0] px-3 py-1.5 border border-[#333333] bg-black/80 hover:bg-[#CCFF00] hover:text-black hover:border-[#CCFF00] transition-colors duration-150"
+                              className="inline-block font-mono text-[12px] lg:text-[13px] uppercase tracking-[0.06em] text-[#D6DAD2] px-3 py-1.5 border border-[#2A2F26] bg-black/80 hover:bg-[#CCFF00] hover:text-black hover:border-[#CCFF00] transition-colors duration-150"
                             >
                               {tech}
                             </span>

@@ -6,7 +6,7 @@ type ButtonProps = {
 } & (ButtonHTMLAttributes<HTMLButtonElement> | AnchorHTMLAttributes<HTMLAnchorElement>);
 
 const baseClasses =
-  'magnetic inline-block font-mono text-[13px] uppercase tracking-[0.12em] px-6 py-3 border border-[#222222] bg-transparent text-[#FFFFFF] hover:border-[#CCFF00] hover:text-[#CCFF00] transition-colors duration-200 cursor-pointer no-underline rounded-none';
+  'magnetic inline-block font-mono text-[13px] uppercase tracking-[0.12em] px-6 py-3 border border-[#23271F] bg-transparent text-[#FFFFFF] hover:border-[#CCFF00] hover:text-[#CCFF00] transition-colors duration-200 cursor-pointer no-underline rounded-none';
 
 const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonProps>(
   ({ variant = 'primary', children, className = '', ...props }, ref) => {

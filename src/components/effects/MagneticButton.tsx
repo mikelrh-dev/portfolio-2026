@@ -6,7 +6,7 @@ type MagneticButtonProps = {
 } & (ButtonHTMLAttributes<HTMLButtonElement> | AnchorHTMLAttributes<HTMLAnchorElement>);
 
 const baseClasses =
-  'inline-block font-mono text-[13px] uppercase tracking-[0.12em] px-6 py-3 border border-[#222222] bg-transparent text-[#FAFAFA] hover:border-[#CCFF00] hover:text-[#CCFF00] transition-colors duration-200 cursor-pointer no-underline';
+  'inline-block font-mono text-[13px] uppercase tracking-[0.12em] px-6 py-3 border border-[#23271F] bg-transparent text-[#FAFAFA] hover:border-[#CCFF00] hover:text-[#CCFF00] transition-colors duration-200 cursor-pointer no-underline';
 
 export default function MagneticButton({ variant = 'primary', children, className = '', ...props }: MagneticButtonProps) {
   const classes = `${baseClasses} ${className}`;

@@ -1,13 +1,17 @@
 @import "tailwindcss";
 
 @theme {
-  --color-bg: #000000;
-  --color-container: #0A0A0A;
-  --color-border: #222222;
+  --color-bg: #050605;
+  --color-container: #0C0E0B;
+  --color-elevated: #131612;
+  --color-border: #23271F;
+  --color-border-strong: #353B2D;
   --color-accent: #CCFF00;
+  --color-accent-soft: rgba(204, 255, 0, 0.12);
   --color-text-primary: #FFFFFF;
-  --color-text-secondary: #CCCCCC;
-  --color-text-muted: #666666;
+  --color-text-secondary: #D6DAD2;
+  --color-text-tertiary: #A8AFA4;
+  --color-text-muted: #8A9186;
 
   --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', monospace;
   --font-mono--font-weight: 400;
@@ -36,7 +40,7 @@
   *,
   *::before,
   *::after {
-    border-color: #222222;
+    border-color: #23271F;
     box-shadow: none !important;
   }
 
@@ -46,7 +50,7 @@
   }
 
   body {
-    background-color: #000000;
+    background-color: #050605;
     color: #FFFFFF;
     font-family: 'IBM Plex Sans Variable', 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
     font-weight: 400;
@@ -65,13 +69,13 @@
     width: 6px;
   }
   ::-webkit-scrollbar-track {
-    background: #000000;
+    background: #050605;
   }
   ::-webkit-scrollbar-thumb {
-    background: #222222;
+    background: #23271F;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #444444;
+    background: #353B2D;
   }
 
   /* Background grid overlay */
@@ -80,8 +84,8 @@
     position: fixed;
     inset: 0;
     background-image:
-      linear-gradient(#1A1A1A 1px, transparent 1px),
-      linear-gradient(90deg, #1A1A1A 1px, transparent 1px);
+      linear-gradient(#1D211B 1px, transparent 1px),
+      linear-gradient(90deg, #1D211B 1px, transparent 1px);
     background-size: 60px 60px;
     background-position: 0px var(--grid-offset, 0px);
     opacity: var(--grid-opacity, 0.2);
@@ -110,7 +114,7 @@
     font-family: 'JetBrains Mono Variable', 'JetBrains Mono', monospace;
     font-weight: 400;
     font-size: 11px;
-    color: #444444;
+    color: #A8AFA4;
     padding-top: 0;
     margin-bottom: 3rem;
     text-transform: uppercase;
@@ -124,7 +128,7 @@
     content: '';
     flex: 1;
     height: 1px;
-    background: linear-gradient(90deg, #222222 0%, transparent 100%);
+    background: linear-gradient(90deg, #23271F 0%, transparent 100%);
   }
 
   /* Focus-visible — accessible outline */

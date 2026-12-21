@@ -187,7 +187,7 @@ function ProjectCard({ index, title, verbo, impact, stack, image, url, github, d
           openPrimary();
         }
       }}
-      className="group relative block bg-[#0A0A0A] border border-[#222222] overflow-hidden hover:border-[#CCFF00] focus-visible:border-[#CCFF00] focus-visible:outline-none cursor-pointer transition-colors duration-300 h-full flex flex-col"
+      className="group relative block bg-[#0C0E0B] border border-[#23271F] overflow-hidden hover:border-[#CCFF00] focus-visible:border-[#CCFF00] focus-visible:outline-none cursor-pointer transition-colors duration-300 h-full flex flex-col"
     >
       {/* Image zone — fixed height, no crop, letterboxed */}
       <div className="relative h-[220px] overflow-hidden bg-[#000000] shrink-0">
@@ -203,7 +203,7 @@ function ProjectCard({ index, title, verbo, impact, stack, image, url, github, d
         <div className="absolute inset-0 bg-[#CCFF00]/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
 
         {/* Index badge — top left */}
-        <span className="absolute top-4 left-4 font-mono text-[10px] tracking-[0.1em] text-[#CCFF00] bg-[#000000]/70 px-2 py-0.5 border border-[#CCFF00]/30">
+        <span className="absolute top-4 left-4 font-mono text-[10px] tracking-[0.1em] text-[#A8AFA4] bg-black/70 px-2 py-0.5 border border-[#A8AFA4]/25">
           P.{index}
         </span>
 
@@ -218,7 +218,7 @@ function ProjectCard({ index, title, verbo, impact, stack, image, url, github, d
               rel="noopener noreferrer"
               onClick={(e) => e.stopPropagation()}
               aria-label={`${urlLabel || demoLabel} — ${title}`}
-              className="flex items-center h-7 px-2.5 font-mono text-[9px] font-bold tracking-[0.08em] text-[#888888] bg-black/80 border border-[#333333] group-hover:border-[#CCFF00]/50 group-hover:text-[#CCFF00] hover:bg-[#CCFF00] hover:border-[#CCFF00] hover:text-[#050505] transition-colors duration-150 no-underline"
+              className="flex items-center h-7 px-2.5 font-mono text-[9px] font-bold tracking-[0.08em] text-[#A8AFA4] bg-black/80 border border-[#2A2F26] group-hover:border-[#CCFF00]/50 group-hover:text-[#CCFF00] hover:bg-[#CCFF00] hover:border-[#CCFF00] hover:text-[#050505] transition-colors duration-150 no-underline"
             >
               {urlLabel || demoLabel}
             </a>
@@ -230,7 +230,7 @@ function ProjectCard({ index, title, verbo, impact, stack, image, url, github, d
               rel="noopener noreferrer"
               onClick={(e) => e.stopPropagation()}
               aria-label={`${githubLabel} — ${title}`}
-              className="flex items-center h-7 px-2.5 font-mono text-[9px] font-bold tracking-[0.08em] text-[#888888] bg-black/80 border border-[#333333] group-hover:border-[#CCFF00]/50 group-hover:text-[#CCFF00] hover:bg-[#CCFF00] hover:border-[#CCFF00] hover:text-[#050505] transition-colors duration-150 no-underline"
+              className="flex items-center h-7 px-2.5 font-mono text-[9px] font-bold tracking-[0.08em] text-[#A8AFA4] bg-black/80 border border-[#2A2F26] group-hover:border-[#CCFF00]/50 group-hover:text-[#CCFF00] hover:bg-[#CCFF00] hover:border-[#CCFF00] hover:text-[#050505] transition-colors duration-150 no-underline"
             >
               CODE
             </a>
@@ -242,7 +242,7 @@ function ProjectCard({ index, title, verbo, impact, stack, image, url, github, d
               rel="noopener noreferrer"
               onClick={(e) => e.stopPropagation()}
               aria-label={`${docsLabel} — ${title}`}
-              className="flex items-center h-7 px-2.5 font-mono text-[9px] font-bold tracking-[0.08em] text-[#888888] bg-black/80 border border-[#333333] group-hover:border-[#CCFF00]/50 group-hover:text-[#CCFF00] hover:bg-[#CCFF00] hover:border-[#CCFF00] hover:text-[#050505] transition-colors duration-150 no-underline"
+              className="flex items-center h-7 px-2.5 font-mono text-[9px] font-bold tracking-[0.08em] text-[#A8AFA4] bg-black/80 border border-[#2A2F26] group-hover:border-[#CCFF00]/50 group-hover:text-[#CCFF00] hover:bg-[#CCFF00] hover:border-[#CCFF00] hover:text-[#050505] transition-colors duration-150 no-underline"
             >
               DOCS
             </a>
@@ -258,7 +258,7 @@ function ProjectCard({ index, title, verbo, impact, stack, image, url, github, d
         </p>
 
         {/* Description — full text, no clamp; mt-auto below pushes stack/impact to bottom */}
-        <p className="font-sans text-[13px] text-[#666666] leading-relaxed mb-4">
+        <p className="font-sans text-[13px] text-[#8A9186] leading-relaxed mb-4">
           {verbo}
         </p>
 
@@ -268,7 +268,7 @@ function ProjectCard({ index, title, verbo, impact, stack, image, url, github, d
             {sortStack(stack).map((tech) => (
               <span
                 key={tech}
-                className="inline-block font-mono text-[10px] uppercase tracking-[0.06em] text-[#888888] px-2 py-0.5 border border-[#2A2A2A] bg-[#0F0F0F] rounded-none whitespace-nowrap"
+                className="inline-block font-mono text-[10px] uppercase tracking-[0.06em] text-[#A8AFA4] px-2 py-0.5 border border-[#2A2F26] bg-[#131612] rounded-none whitespace-nowrap"
               >
                 {tech}
               </span>

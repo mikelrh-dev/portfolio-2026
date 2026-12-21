@@ -201,7 +201,7 @@ export default function ScrollSequence({
       />
 
       {!ready && (
-        <div className="absolute bottom-4 right-4 z-30 font-mono text-[10px] uppercase tracking-[0.15em] text-[#666666]">
+        <div className="absolute bottom-4 right-4 z-30 font-mono text-[10px] uppercase tracking-[0.15em] text-[#A8AFA4]">
           loading {Math.round(progress * 100)}%
         </div>
       )}
