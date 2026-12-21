@@ -57,3 +57,6 @@ asset/
 newProyects/
 # Local Pi runtime state
 .atl/
+# Spike throwaway frames (regenerable with ffmpeg, see spikes/001-about-scrub-sync/README.md)
+spikes/001-about-scrub-sync/frames/
+spikes/001-about-scrub-sync/shot-*.png
