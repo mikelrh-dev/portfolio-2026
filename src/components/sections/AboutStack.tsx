@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import {
-  animate,
   motion,
   useMotionValue,
   useTransform,
@@ -8,8 +7,12 @@ import {
   type Transition,
 } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import ScrollSequence from '../effects/ScrollSequence';
 import { useScrollSequence } from '../effects/SharedScrollSequence';
+
+gsap.registerPlugin(ScrollTrigger);
 
 const categories = ['production', 'frontend', 'ai_workflow', 'tools'] as const;
 
@@ -99,48 +102,120 @@ export default function AboutStack() {
   const { t } = useTranslation();
   const { containerRef, isMobile } = useScrollSequence();
 
-  // Auto-play canvas: loops 143 frames (~6s at 24fps) while section is visible
+  // Scroll-scrubbed canvas progress (0-1). GSAP drives this MotionValue so
+  // ScrollSequence's canvas draw stays untouched; final transforms below
+  // (hologram settle) now follow the real scroll position, not an autoplay.
   const autoProgress = useMotionValue(0);
-
-  // Transformaciones para el efecto "Holograma" al final del scroll (85% al 100%)
-  const finalOpacity = useTransform(autoProgress, [0.85, 1], [1, 0.35]);
-  const finalScale = useTransform(autoProgress, [0.85, 1], [1, 0.96]);
-  const finalFilter = useTransform(
-    autoProgress,
-    [0.85, 1],
-    ["grayscale(0%) blur(0px) brightness(100%)", "grayscale(100%) blur(5px) brightness(60%)"]
-  );
+  const sectionRef = useRef<HTMLElement | null>(null);
+  // Lazy gate: only mount the frame sequence when the section approaches,
+  // so its ~7.8MB never competes with the hero sequence at page load.
+  const [nearSection, setNearSection] = useState(false);
 
   useEffect(() => {
-    if (isMobile) return;
-    const section = document.getElementById('about');
+    if (isMobile || nearSection) return;
+    const section = sectionRef.current;
     if (!section) return;
-    let controls: ReturnType<typeof animate> | null = null;
-
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry?.isIntersecting) {
-          autoProgress.jump(0);
-          controls = animate(autoProgress, 1, {
-            duration: 6,
-            ease: 'linear',
-          });
-        } else {
-          controls?.stop();
+          setNearSection(true);
+          observer.disconnect();
         }
       },
-      { threshold: 0.2 },
+      { rootMargin: '800px 0px' },
     );
-
     observer.observe(section);
-    return () => {
-      observer.disconnect();
-      controls?.stop();
-    };
-  }, [autoProgress, isMobile]);
+    return () => observer.disconnect();
+  }, [isMobile, nearSection]);
 
-  // Stagger delays for the one-shot mobile fade-in cascade
-  const revealIndicator = useReveal<HTMLDivElement>(REVEAL.indicator, 0);
+  // Transformaciones para el efecto "Holograma" al final del scroll (85% al 100%)
+  const finalOpacity = useTransform(autoProgress, [0.85, 1], [1, 0.55]);
+  const finalScale = useTransform(autoProgress, [0.85, 1], [1, 0.98]);
+  const finalFilter = useTransform(
+    autoProgress,
+    [0.85, 1],
+    ["grayscale(0%) blur(0px) brightness(100%)", "grayscale(60%) blur(2px) brightness(75%)"]
+  );
+
+  // Storytelling timeline: one GSAP timeline scrubs canvas progress + every
+  // beat reveal in lockstep. Labels are authored against timeline units
+  // (0-100 mapped to the 320vh section), synced to the video's key moments:
+  // hook/fracture -> network grows -> push-in focus -> balance -> activation
+  // burst (~75%) -> calm portrait finale + stack.
+  useEffect(() => {
+    if (isMobile) return;
+    const section = sectionRef.current;
+    if (!section) return;
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      gsap.set(section.querySelectorAll('[data-beat]'), { autoAlpha: 1 });
+      autoProgress.set(1);
+      return;
+    }
+
+    const ctx = gsap.context(() => {
+      const q = gsap.utils.selector(section);
+      gsap.set(q('[data-beat]'), { autoAlpha: 0 });
+
+      const state = { p: 0 };
+      const tl = gsap.timeline({
+        defaults: { ease: 'none' },
+        scrollTrigger: {
+          trigger: section,
+          start: 'top top',
+          end: 'bottom bottom',
+          scrub: 0.6,
+          invalidateOnRefresh: true,
+        },
+      });
+
+      tl.addLabel('hook', 0)
+        .addLabel('rabbit', 14)
+        .addLabel('focus', 34)
+        .addLabel('balance', 54)
+        .addLabel('activation', 74)
+        .addLabel('finale', 86);
+
+      tl.to(state, {
+        p: 1,
+        duration: 100,
+        ease: 'none',
+        onUpdate: () => autoProgress.set(state.p),
+      }, 0);
+
+      const reveal = (sel: string, at: string | number, dur = 5) =>
+        tl.fromTo(
+          q(sel),
+          { autoAlpha: 0, y: 24 },
+          { autoAlpha: 1, y: 0, duration: dur, ease: 'power2.out' },
+          at,
+        );
+
+      // Hook headline is visible from progress 0, then yields to the bio panel.
+      tl.set(q('[data-beat="hook"]'), { autoAlpha: 1, y: 0 }, 0);
+      tl.to(q('[data-beat="hook"]'), { autoAlpha: 0, y: -16, duration: 4, ease: 'power2.in' }, 10);
+
+      reveal('[data-beat="indicator"]', 'hook', 4);
+      reveal('[data-beat="panel-bio"]', 12, 6);
+      reveal('[data-beat="bio-headline"]', 'rabbit', 5);
+      reveal('[data-beat="bio1"]', 20, 5);
+      reveal('[data-beat="bio2"]', 'focus', 5);
+      reveal('[data-beat="bio3"]', 'balance', 5);
+      reveal('[data-beat="workflow"]', 'activation', 5);
+      reveal('[data-beat="panel-stack"]', 84, 6);
+      reveal('[data-beat="stack-header"]', 'finale', 4);
+      reveal('[data-beat="cat0"]', 88, 3);
+      reveal('[data-beat="cat1"]', 91, 3);
+      reveal('[data-beat="cat2"]', 94, 3);
+      reveal('[data-beat="cat3"]', 97, 3);
+    }, section);
+
+    return () => ctx.revert();
+  }, [isMobile, autoProgress]);
+
+  // Stagger delays for the one-shot mobile fade-in cascade.
+  // Desktop reveals are owned by the GSAP timeline above (data-beat), so
+  // only the hooks the mobile branch still spreads are kept here.
   const revealBio1 = useReveal<HTMLParagraphElement>(REVEAL.bio1, 0.1);
   const revealBio2 = useReveal<HTMLParagraphElement>(REVEAL.bio2, 0.2);
   const revealBio3 = useReveal<HTMLParagraphElement>(REVEAL.bio3, 0.3);
@@ -148,15 +223,10 @@ export default function AboutStack() {
   const revealWorkflow = useReveal<HTMLDivElement>(REVEAL.workflow, 0.45);
   const revealStackH = useReveal<HTMLParagraphElement>(REVEAL.stackHeader, 0.5);
   const revealCat0 = useReveal<HTMLDivElement>(REVEAL.cat0, 0.6);
-  const revealCat1 = useReveal<HTMLDivElement>(REVEAL.cat1, 0.7);
-  const revealCat2 = useReveal<HTMLDivElement>(REVEAL.cat2, 0.8);
-  const revealCat3 = useReveal<HTMLDivElement>(REVEAL.cat3, 0.9);
 
-  const catReveals = [revealCat0, revealCat1, revealCat2, revealCat3];
-
-  // About section height: 120vh keeps the section compact.
-  // Canvas auto-plays as background; content reveals via scroll progress.
-  const ABOUT_SECTION_HEIGHT = '120vh';
+  // About section height: 320vh of scroll for the GSAP storytelling timeline
+  // (shared container becomes 245vh hero + 320vh about = 565vh desktop).
+  const ABOUT_SECTION_HEIGHT = '320vh';
 
   // Mobile: editorial block layout — cinematic face crop as a header image,
   // then a solid-black content column in normal page flow. No sticky camera
@@ -275,13 +345,14 @@ export default function AboutStack() {
   return (
     <section
       id="about"
+      ref={sectionRef}
       className="relative w-full"
       style={{ height: ABOUT_SECTION_HEIGHT }}
     >
       {/* Sticky "camera" — holds canvas + content in viewport while
           the section provides scroll distance for the sequence */}
       <div className="sticky top-0 h-dvh w-full overflow-hidden bg-black">
-        {/* Background: auto-play canvas sequence */}
+        {/* Background: scroll-scrubbed canvas sequence (lazy-mounted + poster) */}
         <motion.div
           className="absolute inset-0 w-full h-full flex items-center justify-center"
           style={{
@@ -290,15 +361,24 @@ export default function AboutStack() {
             filter: finalFilter
           }}
         >
-          <ScrollSequence
-            frameCount={143}
-            basePath="/assets/sequences/about/frame-"
-            padWidth={3}
-            ext=".webp"
-            containerRef={containerRef}
-            externalProgress={autoProgress}
-            alignY="top"
-          />
+          {nearSection ? (
+            <ScrollSequence
+              frameCount={144}
+              basePath="/assets/sequences/about/frame-"
+              padWidth={3}
+              ext=".webp"
+              containerRef={containerRef}
+              externalProgress={autoProgress}
+              alignY="top"
+            />
+          ) : (
+            <img
+              src="/assets/sequences/about/frame-001.webp"
+              alt=""
+              aria-hidden="true"
+              className="absolute inset-0 h-full w-full object-cover object-top"
+            />
+          )}
 
           {/* Gradient overlay — darkens the bottom 2/3 of the viewport so
               text remains readable over the animation. Sits between canvas
@@ -307,17 +387,28 @@ export default function AboutStack() {
         </motion.div>
 
         {/* Content overlay */}
-        <div className="absolute inset-0 z-20 overflow-y-auto pointer-events-none">
+        <div className="absolute inset-0 z-20 pointer-events-none">
           {/* Indicator — pinned top-left so it never competes with centering */}
           <div className="absolute top-0 left-0 p-6 md:p-12 z-10">
-            <motion.div
-              className="section-indicator"
-              {...revealIndicator}
-            >
+            <div data-beat="indicator" className="section-indicator opacity-0">
               <span className="text-[#CCFF00] font-bold">02/04</span>
               <span className="text-[#888888]">&mdash;</span>
               <span>{t('indicators.about')}</span>
-            </motion.div>
+            </div>
+          </div>
+
+          {/* Hook — section intro over the opening fracture frame; yields to the bio panel */}
+          <div
+            data-beat="hook"
+            className="pointer-events-none absolute bottom-[12vh] left-[6vw] z-20 max-w-[34rem]"
+            style={{ textShadow: '0px 2px 4px rgba(0,0,0,1), 0px 0px 30px rgba(0,0,0,0.95)' }}
+          >
+            <h2 className="text-[clamp(1.5rem,2.6vw,2.4rem)] font-bold leading-tight text-white">
+              {t('about.bio_headline_prefix')}
+            </h2>
+            <p className="mt-6 font-mono text-[11px] uppercase tracking-[0.15em] text-[#AAAAAA]">
+              {t('about.scroll_hint', { defaultValue: 'Scroll' })} ↓
+            </p>
           </div>
 
           {/* Grid area — perfectly centered vertically in viewport */}
@@ -331,7 +422,7 @@ export default function AboutStack() {
                 >
 
                    {/* ── Bio panel ── 4 columns ── */}
-                   <div className="md:col-span-5 lg:col-span-4 space-y-5 p-6 lg:p-8 bg-black/85 backdrop-blur-md border-l-2 border-[#CCFF00] border-y border-r border-white/10 rounded-none pointer-events-auto shadow-2xl relative">
+                   <div data-beat="panel-bio" className="md:col-span-5 lg:col-span-4 space-y-3 p-6 lg:p-6 bg-black/85 backdrop-blur-md border-l-2 border-[#CCFF00] border-y border-r border-white/10 rounded-none pointer-events-auto shadow-2xl relative opacity-0 max-h-[calc(100dvh-7rem)] overflow-y-auto">
                     {/* Corner accent — HUD style (top-right only) */}
                     <div className="absolute top-0 right-0 w-3 h-3 border-t border-r border-[#CCFF00]" />
 
@@ -342,52 +433,52 @@ export default function AboutStack() {
                     </div>
 
                 {/* Intro y Claim Principal */}
-                <motion.h3 className="text-[16px] lg:text-[19px] leading-snug font-bold text-white tracking-tight mb-4" {...revealBio1}>
+                <h3 data-beat="bio-headline" className="text-[16px] lg:text-[17px] leading-snug font-bold text-white tracking-tight mb-3 opacity-0">
                   {t('about.bio_headline_prefix')}{' '}
                   <span className="text-[#CCFF00]">{t('about.bio_headline_accent')}</span>
-                </motion.h3>
+                </h3>
 
                 {/* Texto Fluido Narrativo (Formato Teaser y Pragmático) */}
-                <div className="space-y-5 pt-2 border-t border-white/10">
+                <div className="space-y-3 pt-3 border-t border-white/10">
                   
-                  <motion.p className="text-[14px] lg:text-[17px] text-[#CCCCCC] leading-[1.8]" {...revealBio2}>
+                  <p data-beat="bio1" className="text-[14px] lg:text-[15px] text-[#CCCCCC] leading-[1.6] opacity-0">
                     {t('about.bio_1')}
-                  </motion.p>
+                  </p>
 
-                  <motion.p className="text-[14px] lg:text-[17px] text-[#CCCCCC] leading-[1.8]" {...revealBio3}>
+                  <p data-beat="bio2" className="text-[14px] lg:text-[15px] text-[#CCCCCC] leading-[1.6] opacity-0">
                     {t('about.bio_2')}
-                  </motion.p>
+                  </p>
 
-                  <motion.p className="text-[14px] lg:text-[17px] text-[#CCCCCC] leading-[1.8]" {...revealBio4}>
+                  <p data-beat="bio3" className="text-[14px] lg:text-[15px] text-[#CCCCCC] leading-[1.6] opacity-0">
                     {t('about.bio_3')}
-                  </motion.p>
+                  </p>
 
                 </div>
 
                   {/* How I build — AI harness methodology */}
-                  <motion.div className="pt-5 border-t border-white/10 space-y-3" {...revealWorkflow}>
+                  <div data-beat="workflow" className="pt-4 border-t border-white/10 space-y-2 opacity-0">
                     <p className="font-mono text-[11px] lg:text-[13px] font-bold tracking-[0.12em] uppercase text-[#CCFF00]">
                       [{t('about.workflow.title')}]
                     </p>
-                    <p className="font-mono text-[11px] lg:text-[13px] tracking-[0.06em] text-white">
+                    <p className="font-mono text-[11px] lg:text-[12px] tracking-[0.06em] text-white">
                       {t('about.workflow.flow')}
                     </p>
                     <ul className="space-y-1.5">
                       {(['point_1', 'point_2', 'point_3'] as const).map((k) => (
-                        <li key={k} className="flex gap-2 text-[12px] lg:text-[14px] leading-snug text-[#CCCCCC]">
+                        <li key={k} className="flex gap-2 text-[12px] lg:text-[13px] leading-snug text-[#CCCCCC]">
                           <span className="text-[#CCFF00] shrink-0">&gt;</span>
                           <span>{t(`about.workflow.${k}`)}</span>
                         </li>
                       ))}
                     </ul>
-                  </motion.div>
+                  </div>
                   </div>
 
                    {/* ── Center spacer ── 4 columns cleared for face video ── */}
                    <div className="hidden md:block md:col-span-2 lg:col-span-4" />
 
                    {/* ── Stack panel ── 4 columns ── */}
-                   <div className="md:col-span-5 lg:col-span-4 space-y-7 p-6 lg:p-8 bg-black/85 backdrop-blur-md border-r-2 border-[#CCFF00] border-y border-l border-white/10 rounded-none pointer-events-auto shadow-2xl relative">
+                   <div data-beat="panel-stack" className="md:col-span-5 lg:col-span-4 space-y-7 p-6 lg:p-8 bg-black/85 backdrop-blur-md border-r-2 border-[#CCFF00] border-y border-l border-white/10 rounded-none pointer-events-auto shadow-2xl relative opacity-0 max-h-[calc(100dvh-7rem)] overflow-y-auto">
                     {/* Corner accent — HUD style (top-left only) */}
                     <div className="absolute top-0 left-0 w-3 h-3 border-t border-l border-[#CCFF00]" />
 
@@ -397,15 +488,15 @@ export default function AboutStack() {
                       <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#CCFF00]">stack.json</span>
                     </div>
 
-                    <motion.p
-                      className="font-mono text-[#CCFF00] text-[14px] font-bold tracking-[0.12em] uppercase"
-                      {...revealStackH}
+                    <p
+                      data-beat="stack-header"
+                      className="font-mono text-[#CCFF00] text-[14px] font-bold tracking-[0.12em] uppercase opacity-0"
                     >
                       [{t('about.stack_header')}]
-                    </motion.p>
+                    </p>
 
                     {categories.map((cat, catIdx) => (
-                      <motion.div key={cat} {...catReveals[catIdx]}>
+                      <div key={cat} data-beat={`cat${catIdx}`} className="opacity-0">
                         <p className="font-mono text-[12px] lg:text-[13px] uppercase tracking-[0.08em] mb-2 text-[#FFFFFF]">
                           {'//'} {t(`about.categories.${cat}`)}
                         </p>
@@ -423,7 +514,7 @@ export default function AboutStack() {
                             </span>
                           ))}
                         </div>
-                      </motion.div>
+                      </div>
                     ))}
                   </div>
 
