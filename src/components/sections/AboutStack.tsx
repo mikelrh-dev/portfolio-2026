@@ -137,11 +137,11 @@ export default function AboutStack() {
     ["grayscale(0%) blur(0px) brightness(100%)", "grayscale(60%) blur(2px) brightness(75%)"]
   );
 
-  // Storytelling timeline: one GSAP timeline scrubs canvas progress + every
-  // beat reveal in lockstep. Labels are authored against timeline units
-  // (0-100 mapped to the 320vh section), synced to the video's key moments:
-  // hook/fracture -> network grows -> push-in focus -> balance -> activation
-  // burst (~75%) -> calm portrait finale + stack.
+  // Storytelling (hybrid): ONE scrubbed GSAP timeline drives the canvas
+  // frames with holds (plateaus) at key moments, while each text beat has
+  // its own ScrollTrigger (play/reverse in real time) at the same scroll
+  // position — so beats finish appearing even when the user stops scrolling,
+  // and frame<->text position sync is preserved.
   useEffect(() => {
     if (isMobile) return;
     const section = sectionRef.current;
@@ -155,11 +155,15 @@ export default function AboutStack() {
 
     const ctx = gsap.context(() => {
       const q = gsap.utils.selector(section);
-      gsap.set(q('[data-beat]'), { autoAlpha: 0 });
 
-      const state = { p: 0 };
+      // Canvas: ONE scrubbed timeline (frame index 0..143 over 100 units)
+      // with holds (plateaus) at key frames, so the sequence breathes
+      // instead of forcing constant motion through the whole section.
+      const state = { f: 0 };
+      const draw = () => autoProgress.set(state.f / 143);
       const tl = gsap.timeline({
         defaults: { ease: 'none' },
+        onUpdate: draw,
         scrollTrigger: {
           trigger: section,
           start: 'top top',
@@ -168,46 +172,69 @@ export default function AboutStack() {
           invalidateOnRefresh: true,
         },
       });
+      const seg = (to: number, dur: number, at: number) =>
+        tl.to(state, { f: to, duration: dur, ease: 'none' }, at);
+      seg(30, 16, 0); // fracture -> network grows
+      seg(30, 4, 16); // hold: rabbit-hole beat lands
+      seg(78, 24, 20); // push-in: focus -> balance
+      seg(78, 4, 44); // hold
+      seg(108, 22, 48); // advance to activation burst (t~6s @18fps)
+      seg(108, 10, 70); // hold ON the burst frame while workflow reads
+      seg(143, 20, 80); // settle to calm portrait finale
 
-      tl.addLabel('hook', 0)
-        .addLabel('rabbit', 14)
-        .addLabel('focus', 34)
-        .addLabel('balance', 54)
-        .addLabel('activation', 74)
-        .addLabel('finale', 86);
-
-      tl.to(state, {
-        p: 1,
-        duration: 100,
-        ease: 'none',
-        onUpdate: () => autoProgress.set(state.p),
-      }, 0);
-
-      const reveal = (sel: string, at: string | number, dur = 5) =>
-        tl.fromTo(
+      // Texts: independent triggers (play/reverse in real time) at the same
+      // scroll positions — a beat finishes appearing even if the user stops
+      // scrolling, and reverses cleanly on the way back up.
+      const dist = () => section.offsetHeight - window.innerHeight;
+      const revealAt = (sel: string, frac: number, dur = 0.55) => {
+        const tween = gsap.fromTo(
           q(sel),
           { autoAlpha: 0, y: 24 },
-          { autoAlpha: 1, y: 0, duration: dur, ease: 'power2.out' },
-          at,
+          { autoAlpha: 1, y: 0, duration: dur, ease: 'power2.out', paused: true },
         );
+        ScrollTrigger.create({
+          trigger: section,
+          start: () => `top+=${dist() * frac} top`,
+          toggleActions: 'play reverse play reverse',
+          animation: tween,
+          invalidateOnRefresh: true,
+        });
+      };
 
-      // Hook headline is visible from progress 0, then yields to the bio panel.
-      tl.set(q('[data-beat="hook"]'), { autoAlpha: 1, y: 0 }, 0);
-      tl.to(q('[data-beat="hook"]'), { autoAlpha: 0, y: -16, duration: 4, ease: 'power2.in' }, 10);
+      revealAt('[data-beat="indicator"]', 0.02, 0.4);
+      revealAt('[data-beat="panel-bio"]', 0.14, 0.6);
+      revealAt('[data-beat="bio-headline"]', 0.16);
+      revealAt('[data-beat="bio1"]', 0.2);
+      revealAt('[data-beat="bio2"]', 0.34);
+      revealAt('[data-beat="bio3"]', 0.54);
+      revealAt('[data-beat="workflow"]', 0.74);
+      revealAt('[data-beat="panel-stack"]', 0.85, 0.6);
+      revealAt('[data-beat="stack-header"]', 0.87, 0.45);
 
-      reveal('[data-beat="indicator"]', 'hook', 4);
-      reveal('[data-beat="panel-bio"]', 12, 6);
-      reveal('[data-beat="bio-headline"]', 'rabbit', 5);
-      reveal('[data-beat="bio1"]', 20, 5);
-      reveal('[data-beat="bio2"]', 'focus', 5);
-      reveal('[data-beat="bio3"]', 'balance', 5);
-      reveal('[data-beat="workflow"]', 'activation', 5);
-      reveal('[data-beat="panel-stack"]', 84, 6);
-      reveal('[data-beat="stack-header"]', 'finale', 4);
-      reveal('[data-beat="cat0"]', 88, 3);
-      reveal('[data-beat="cat1"]', 91, 3);
-      reveal('[data-beat="cat2"]', 94, 3);
-      reveal('[data-beat="cat3"]', 97, 3);
+      const catsTween = gsap.fromTo(
+        q('[data-beat^="cat"]'),
+        { autoAlpha: 0, y: 18 },
+        { autoAlpha: 1, y: 0, duration: 0.45, stagger: 0.12, ease: 'power2.out', paused: true },
+      );
+      ScrollTrigger.create({
+        trigger: section,
+        start: () => `top+=${dist() * 0.89} top`,
+        toggleActions: 'play reverse play reverse',
+        animation: catsTween,
+        invalidateOnRefresh: true,
+      });
+
+      // Hook headline starts visible and yields via its own trigger.
+      const hookTween = gsap.to(q('[data-beat="hook"]'), {
+        autoAlpha: 0, y: -16, duration: 0.45, ease: 'power2.in', paused: true,
+      });
+      ScrollTrigger.create({
+        trigger: section,
+        start: () => `top+=${dist() * 0.1} top`,
+        toggleActions: 'play reverse play reverse',
+        animation: hookTween,
+        invalidateOnRefresh: true,
+      });
     }, section);
 
     return () => ctx.revert();
@@ -224,9 +251,9 @@ export default function AboutStack() {
   const revealStackH = useReveal<HTMLParagraphElement>(REVEAL.stackHeader, 0.5);
   const revealCat0 = useReveal<HTMLDivElement>(REVEAL.cat0, 0.6);
 
-  // About section height: 320vh of scroll for the GSAP storytelling timeline
-  // (shared container becomes 245vh hero + 320vh about = 565vh desktop).
-  const ABOUT_SECTION_HEIGHT = '320vh';
+  // About section height: 280vh of scroll for the hybrid GSAP timeline
+  // (shared container becomes 245vh hero + 280vh about = 525vh desktop).
+  const ABOUT_SECTION_HEIGHT = '280vh';
 
   // Mobile: editorial block layout — cinematic face crop as a header image,
   // then a solid-black content column in normal page flow. No sticky camera

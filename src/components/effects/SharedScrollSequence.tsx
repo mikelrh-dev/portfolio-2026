@@ -42,7 +42,7 @@ interface SequenceProviderProps extends SharedScrollSequenceProps {
  * Hero and About each read their slice via context.
  *
  * - heroProgress: 0→1 over [0, heroShare] of total scroll (245vh desktop / 100vh mobile)
- * - aboutProgress: 0→1 over [heroShare, 1.0] of total scroll (320vh desktop; mobile legacy)
+ * - aboutProgress: 0→1 over [heroShare, 1.0] of total scroll (280vh desktop; mobile legacy)
  */
 function SequenceProvider({
   containerRef,
@@ -50,14 +50,14 @@ function SequenceProvider({
   isMobile,
   children,
 }: SequenceProviderProps) {
-  // Hero share of the scroll container: desktop 245vh of 565vh → 0.434,
+  // Hero share of the scroll container: desktop 245vh of 525vh → 0.467,
   // mobile 100vh static hero of 220vh → 0.4545. Keeps About reveals aligned
   // to the About section's visual position on both breakpoints.
-  const heroShare = isMobile ? 100 / 220 : 245 / 565;
+  const heroShare = isMobile ? 100 / 220 : 245 / 525;
 
-  // Hero: 245vh of 565vh total → 0.434 (desktop) / 100vh of 220vh → 0.4545 (mobile)
+  // Hero: 245vh of 525vh total → 0.467 (desktop) / 100vh of 220vh → 0.4545 (mobile)
   const heroProgress = useTransform(scrollYProgress, [0, heroShare], [0, 1]);
-  // About: 320vh of 565vh total → starts at 0.434 (desktop) / 120vh of 220vh → starts at 0.4545 (mobile)
+  // About: 280vh of 525vh total → starts at 0.467 (desktop) / 120vh of 220vh → starts at 0.4545 (mobile)
   const aboutProgress = useTransform(scrollYProgress, [heroShare, 1.0], [0, 1]);
 
   return (
@@ -67,7 +67,7 @@ function SequenceProvider({
       <div
         ref={containerRef}
         className="relative w-full"
-        style={{ height: isMobile ? 'auto' : '565vh' }}
+        style={{ height: isMobile ? 'auto' : '525vh' }}
       >
         {children}
       </div>
