@@ -60,3 +60,6 @@ newProyects/
 # Spike throwaway frames (regenerable with ffmpeg, see spikes/001-about-scrub-sync/README.md)
 spikes/001-about-scrub-sync/frames/
 spikes/001-about-scrub-sync/shot-*.png
+spikes/002-frame-budget/frames-192/
+spikes/002-frame-budget/frames-144opt/
+spikes/002-frame-budget/cmp-*.jpg
