@@ -79,6 +79,40 @@
         "url": "https://fraud-detector.tail8e92eb.ts.net/",
         "github": "https://github.com/mikelrh-dev/fraud-detector",
         "docs": "https://fraud-detector.tail8e92eb.ts.net/case-study/"
+      },
+      {
+        "id": "fallmonitor",
+        "title": "FALL MONITOR",
+        "verbo": "Detector de caídas que mira cómo llega el cuerpo al suelo: pose YOLO a 15 FPS y reglas temporales, no un fotograma suelto.",
+        "impact": "670 EVENTOS · PRECISIÓN 0,94 · 20 FALSAS ALARMAS",
+        "metrics": "670 EVENTOS · PRECISIÓN 0,94 · 20 FALSAS ALARMAS",
+        "stack": [
+          "Python",
+          "YOLO Pose",
+          "OpenCV",
+          "PyTorch"
+        ],
+        "image": "/images/fallmonitor-viewer.webp",
+        "url": "#",
+        "github": "https://github.com/mikelrh-dev/fall-monitor",
+        "docs": "#"
+      },
+      {
+        "id": "nasa-rul",
+        "title": "NASA RUL DS02",
+        "verbo": "Predicción de vida útil restante en turborreactores: híbrido BiLSTM + LightGBM con banda conformal y decisión de inspección o hangar.",
+        "impact": "RMSE 4,34 CICLOS · R² 0,946 · SPLIT POR MOTOR",
+        "metrics": "RMSE 4,34 CICLOS · R² 0,946 · SPLIT POR MOTOR",
+        "stack": [
+          "Python",
+          "LightGBM",
+          "TensorFlow",
+          "MLflow"
+        ],
+        "image": "/images/nasa-dashboard.webp",
+        "url": "#",
+        "github": "https://github.com/mikelrh-dev/nasa-rul-ds02",
+        "docs": "#"
       }
     ],
     "action_docs": "DOCS"
