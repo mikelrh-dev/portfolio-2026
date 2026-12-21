@@ -257,8 +257,8 @@ function ProjectCard({ index, title, verbo, impact, stack, image, url, github, d
           {title}
         </p>
 
-        {/* Description — fixed 2-line clamp; mt-auto below pushes stack/impact to bottom */}
-        <p className="font-sans text-[13px] text-[#666666] leading-relaxed line-clamp-2 mb-4">
+        {/* Description — full text, no clamp; mt-auto below pushes stack/impact to bottom */}
+        <p className="font-sans text-[13px] text-[#666666] leading-relaxed mb-4">
           {verbo}
         </p>
 
